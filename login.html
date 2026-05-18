@@ -83,6 +83,56 @@
             transform: translateY(-2px);
             box-shadow: 0 5px 15px rgba(79, 70, 229, 0.3);
         }
+
+        .demo-credentials-box {
+            background: #f8fafc;
+            border: 1px dashed #cbd5e1;
+            border-radius: 12px;
+            padding: 1rem;
+            margin-top: 1.5rem;
+            transition: all 0.3s ease;
+        }
+        
+        .demo-badge {
+            background: #f1f5f9;
+            color: #475569;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.8rem;
+            padding: 0.5rem 0.75rem;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            width: 100%;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            text-align: left;
+        }
+        
+        .demo-badge:hover {
+            background: #e0e7ff;
+            color: #4f46e5;
+            border-color: #c7d2fe;
+            transform: translateY(-1px);
+        }
+
+        .demo-badge .badge-details {
+            font-family: monospace;
+            background: #ffffff;
+            color: #64748b;
+            padding: 0.15rem 0.4rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            border: 1px solid #e2e8f0;
+        }
+
+        .demo-badge:hover .badge-details {
+            background: #ffffff;
+            color: #4f46e5;
+            border-color: #c7d2fe;
+        }
     </style>
 </head>
 
@@ -118,6 +168,23 @@
                     <a href="daftar.html" class="small fw-semibold text-decoration-none" style="color: #4f46e5;">Daftar Sekarang</a>
                 </div>
 
+                <!-- Demo Credentials Helper -->
+                <div class="demo-credentials-box">
+                    <p class="text-muted fw-bold small mb-2 text-center">
+                        <i class="fas fa-magic me-1" style="color: #4f46e5;"></i> Kredensial Demo (Klik untuk auto-isi)
+                    </p>
+                    <div class="d-flex flex-column gap-2">
+                        <button type="button" class="btn demo-badge justify-content-between mb-0" onclick="fillCredentials('admin', 'password')">
+                            <span><i class="fas fa-user-shield me-1" style="color: #4f46e5;"></i> Admin</span>
+                            <span class="badge-details">admin / password</span>
+                        </button>
+                        <button type="button" class="btn demo-badge justify-content-between mb-0" onclick="fillCredentials('pelajar', 'password')">
+                            <span><i class="fas fa-user-graduate me-1" style="color: #4f46e5;"></i> Peminjam</span>
+                            <span class="badge-details">pelajar / password</span>
+                        </button>
+                    </div>
+                </div>
+
             </form>
         </div>
     </div>
@@ -125,6 +192,22 @@
     <!-- SweetAlert2 -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
+        function fillCredentials(username, password) {
+            document.getElementById('username').value = username;
+            document.getElementById('password').value = password;
+            
+            // Beautiful modern toast notification
+            Swal.fire({
+                toast: true,
+                position: 'top-end',
+                icon: 'success',
+                title: `Kredensial ${username} dimasukkan!`,
+                showConfirmButton: false,
+                timer: 1500,
+                timerProgressBar: true
+            });
+        }
+
         document.getElementById('loginForm').addEventListener('submit', async function (e) {
             e.preventDefault();
             const user = document.getElementById('username').value.trim().toLowerCase();
