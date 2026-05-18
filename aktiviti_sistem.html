@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-AlatSukan | Aktiviti Sistem</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="assets/e_alatsukan/css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="assets/e_alatsukan/js/data-service.js?v=3"></script>
+    <script src="assets/e_alatsukan/js/ui-components.js?v=2"></script>
+    <script src="assets/e_alatsukan/js/notifications.js?v=2"></script>
+    <script src="assets/e_alatsukan/js/profile-manager.js?v=2"></script>
+    <script src="assets/e_alatsukan/js/pagination.js?v=2"></script>
+    <style>
+        .status-dot { width:10px; height:10px; border-radius:50%; display:inline-block; }
+        .status-dot.online  { background:#10b981; box-shadow:0 0 6px #10b981; animation:pulse-green 2s infinite; }
+        .status-dot.offline { background:#94a3b8; }
+        @keyframes pulse-green {
+            0%,100% { box-shadow:0 0 4px #10b981; }
+            50%      { box-shadow:0 0 10px #10b981, 0 0 20px rgba(16,185,129,.4); }
+        }
+        .stat-badge { border-radius:12px; padding:.5rem 1rem; font-size:.85rem; font-weight:600; }
+        .log-badge  { font-size:.75rem; padding:.25rem .6rem; border-radius:20px; }
+        .auto-refresh-badge { background:rgba(99,102,241,.1); color:#6366f1; border:1px solid rgba(99,102,241,.3); border-radius:20px; padding:.3rem .9rem; font-size:.8rem; font-weight:600; }
+        .tab-icon { width:32px; height:32px; border-radius:8px; display:inline-flex; align-items:center; justify-content:center; margin-right:.5rem; }
+        .nav-tabs .nav-link { color: var(--sidebar-text); font-weight:500; border:none; border-bottom:3px solid transparent; padding:.75rem 1.25rem; }
+        .nav-tabs .nav-link.active { color: var(--primary-color); border-bottom:3px solid var(--primary-color); background:none; font-weight:600; }
+        .nav-tabs { border-bottom:2px solid var(--border-color); }
+        .search-box { max-width:280px; }
+        .table tbody tr:hover { background:rgba(99,102,241,.04); }
+        .user-avatar-sm { width:36px; height:36px; border-radius:50%; object-fit:cover; }
+    </style>
+</head>
+<body>
+<div class="main-wrapper">
+    <aside class="sidebar" id="sidebar"></aside>
+    <div class="page-wrapper">
+        <header class="topbar"></header>
+        <div class="container-fluid">
+
+            <!-- Page Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+                <h3 class="page-title mb-0">Aktiviti &amp; Pemantauan Sistem</h3>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="auto-refresh-badge" id="refreshBadge">
+                        <i class="fas fa-sync-alt me-1"></i>Kemas kini dalam <span id="countdown">30</span>s
+                    </span>
+                    <button class="btn btn-primary btn-sm" onclick="refreshAll()">
+                        <i class="fas fa-sync-alt me-1"></i>Muat Semula
+                    </button>
+                </div>
+            </div>
+
+            <!-- Stat Cards -->
+            <div class="row g-3 mb-4" id="statCards">
+                <div class="col-6 col-md-3">
+                    <div class="card border-0 shadow-sm p-3 h-100">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="tab-icon bg-success bg-opacity-15"><i class="fas fa-circle text-success"></i></div>
+                            <div><div class="fw-bold fs-4" id="statOnline">—</div><small class="text-muted">Dalam Talian</small></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="card border-0 shadow-sm p-3 h-100">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="tab-icon bg-primary bg-opacity-15"><i class="fas fa-sign-in-alt text-primary"></i></div>
+                            <div><div class="fw-bold fs-4" id="statLogins">—</div><small class="text-muted">Log Masuk Hari Ini</small></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="card border-0 shadow-sm p-3 h-100">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="tab-icon bg-warning bg-opacity-15"><i class="fas fa-list-alt text-warning"></i></div>
+                            <div><div class="fw-bold fs-4" id="statActivities">—</div><small class="text-muted">Aktiviti Hari Ini</small></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="card border-0 shadow-sm p-3 h-100">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="tab-icon bg-info bg-opacity-15"><i class="fas fa-users text-info"></i></div>
+                            <div><div class="fw-bold fs-4" id="statUsers">—</div><small class="text-muted">Jumlah Pengguna</small></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-transparent border-0 pt-3 pb-0">
+                    <ul class="nav nav-tabs" id="actTabs">
+                        <li class="nav-item">
+                            <button class="nav-link active" data-tab="online">
+                                <i class="fas fa-circle text-success me-2" style="font-size:.65rem;"></i>Status Dalam Talian
+                            </button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link" data-tab="activity">
+                                <i class="fas fa-list-alt me-2"></i>Log Aktiviti
+                            </button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link" data-tab="login">
+                                <i class="fas fa-key me-2"></i>Log Masuk
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                        <span class="text-muted small" id="tabCount"></span>
+                        <input type="text" class="form-control form-control-sm search-box" id="searchBox" placeholder="Cari...">
+                    </div>
+
+                    <!-- Online Tab -->
+                    <div id="tab-online">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0" id="onlineTable">
+                                <thead class="table-light">
+                                    <tr><th>Pengguna</th><th>Peranan</th><th>Status</th><th>Masa Aktif Terakhir</th></tr>
+                                </thead>
+                                <tbody id="onlineBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Activity Log Tab -->
+                    <div id="tab-activity" style="display:none">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0" id="activityTable">
+                                <thead class="table-light">
+                                    <tr><th style="width:50px">#</th><th>Tindakan</th><th>Keterangan</th><th>Pelaku</th><th>Jenis</th><th>Masa</th></tr>
+                                </thead>
+                                <tbody id="activityBody"></tbody>
+                            </table>
+                        </div>
+                        <nav id="activityPagination"></nav>
+                    </div>
+
+                    <!-- Login History Tab -->
+                    <div id="tab-login" style="display:none">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0" id="loginTable">
+                                <thead class="table-light">
+                                    <tr><th style="width:50px">#</th><th>Pengguna</th><th>Peranan</th><th>Status</th><th>Peranti</th><th>Masa</th></tr>
+                                </thead>
+                                <tbody id="loginBody"></tbody>
+                            </table>
+                        </div>
+                        <nav id="loginPagination"></nav>
+                    </div>
+                </div>
+            </div>
+
+        </div><!-- end container -->
+        <footer class="footer text-center text-muted py-3 mt-auto bg-white border-top">
+            &copy; 2026 Hak Cipta Terpelihara E-AlatSukan. Direka dengan <i class="fas fa-heart text-danger"></i>
+        </footer>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+UI.init("Aktiviti Sistem");
+
+let currentTab = 'online';
+let pgActivity = null, pgLogin = null;
+let allActivity = [], allLogin = [], allOnline = [];
+
+// ── Tab switching ──────────────────────────────────────────────
+document.querySelectorAll('#actTabs .nav-link').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('#actTabs .nav-link').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentTab = btn.dataset.tab;
+        ['online','activity','login'].forEach(t => {
+            document.getElementById('tab-'+t).style.display = (t===currentTab)?'block':'none';
+        });
+        document.getElementById('searchBox').value = '';
+        updateTabCount();
+    });
+});
+
+// ── Helpers ────────────────────────────────────────────────────
+function timeAgo(iso) {
+    if (!iso) return '—';
+    const diff = Math.floor((Date.now() - new Date(iso).getTime()) / 1000);
+    if (diff < 5)    return 'Baru tadi';
+    if (diff < 60)   return `${diff} saat lepas`;
+    if (diff < 3600) return `${Math.floor(diff/60)} minit lepas`;
+    if (diff < 86400)return `${Math.floor(diff/3600)} jam lepas`;
+    return new Date(iso).toLocaleDateString('ms-MY',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+}
+
+function localTime(iso) {
+    if (!iso) return '—';
+    return new Date(iso).toLocaleString('ms-MY',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+}
+
+function isToday(iso) {
+    if (!iso) return false;
+    const d = new Date(iso);
+    const n = new Date();
+    return d.getDate()===n.getDate() && d.getMonth()===n.getMonth() && d.getFullYear()===n.getFullYear();
+}
+
+function typeBadge(type) {
+    const map = { success:'bg-success', danger:'bg-danger', warning:'bg-warning text-dark', info:'bg-info', primary:'bg-primary' };
+    const cls = map[type]||'bg-secondary';
+    return `<span class="badge ${cls} log-badge">${type||'info'}</span>`;
+}
+
+function avatar(name) {
+    return `<img src="https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=random" class="user-avatar-sm me-2" alt="${name}">`;
+}
+
+// ── Online Status ──────────────────────────────────────────────
+function renderOnline(data) {
+    const body = document.getElementById('onlineBody');
+    if (!data || data.length===0) {
+        body.innerHTML = '<tr><td colspan="4" class="text-center text-muted py-4">Tiada rekod status pengguna.</td></tr>';
+        return;
+    }
+    body.innerHTML = data.map(u => `
+        <tr>
+            <td><div class="d-flex align-items-center">${avatar(u.name)}<div><strong>${u.name}</strong><br><small class="text-muted">${u.username||''}</small></div></div></td>
+            <td><span class="badge ${u.role==='Admin'?'bg-primary':'bg-secondary'}">${u.role||'—'}</span></td>
+            <td>
+                <span class="status-dot ${u.isOnline?'online':'offline'} me-2"></span>
+                <span class="${u.isOnline?'text-success fw-semibold':'text-muted'}">${u.isOnline?'Dalam Talian':'Luar Talian'}</span>
+            </td>
+            <td><small class="text-muted">${timeAgo(u.lastActive)}</small></td>
+        </tr>`).join('');
+}
+
+// ── Activity Log ───────────────────────────────────────────────
+function renderActivityRows(pageData) {
+    const body = document.getElementById('activityBody');
+    if (!pageData||pageData.length===0) {
+        body.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-4">Tiada rekod aktiviti.</td></tr>';
+        return;
+    }
+    body.innerHTML = pageData.map((log,i)=>`
+        <tr>
+            <td class="text-muted small">${i+1}</td>
+            <td><strong>${log.action||'—'}</strong></td>
+            <td><small>${log.desc||'—'}</small></td>
+            <td>${avatar(log.user||'Sistem')}<span class="small">${log.user||'Sistem'}</span></td>
+            <td>${typeBadge(log.type)}</td>
+            <td><small class="text-muted" title="${localTime(log.time)}">${timeAgo(log.time)}</small></td>
+        </tr>`).join('');
+}
+
+// ── Login History ──────────────────────────────────────────────
+function renderLoginRows(pageData) {
+    const body = document.getElementById('loginBody');
+    if (!pageData||pageData.length===0) {
+        body.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-4">Tiada rekod log masuk.</td></tr>';
+        return;
+    }
+    body.innerHTML = pageData.map((log,i)=>{
+        const sc = log.status==='Berjaya'?'bg-success':(log.status==='Log Keluar'?'bg-secondary':'bg-danger');
+        return `
+        <tr>
+            <td class="text-muted small">${i+1}</td>
+            <td><div class="d-flex align-items-center">${avatar(log.name)}<strong>${log.name||'—'}</strong></div></td>
+            <td><span class="badge ${log.role==='Admin'?'bg-primary':'bg-secondary'}">${log.role||'—'}</span></td>
+            <td><span class="badge ${sc} log-badge">${log.status||'—'}</span></td>
+            <td><small>${log.device||'—'}</small></td>
+            <td><small class="text-muted" title="${localTime(log.time)}">${timeAgo(log.time)}</small></td>
+        </tr>`;}).join('');
+}
+
+// ── Stats ──────────────────────────────────────────────────────
+async function updateStats() {
+    const online   = DataService.getOnlineStatuses();
+    const logins   = await DataService.getLoginHistory();
+    const activity = await DataService.getActivityLogs();
+    const users    = await DataService.getUsers();
+
+    document.getElementById('statOnline').textContent     = online.filter(u=>u.isOnline).length;
+    document.getElementById('statLogins').textContent     = logins.filter(l=>isToday(l.time)).length;
+    document.getElementById('statActivities').textContent = activity.filter(a=>isToday(a.time)).length;
+    document.getElementById('statUsers').textContent      = users.length;
+}
+
+function updateTabCount() {
+    const counts = { online: allOnline.length, activity: allActivity.length, login: allLogin.length };
+    document.getElementById('tabCount').textContent = `${counts[currentTab]} rekod`;
+}
+
+// ── Search ─────────────────────────────────────────────────────
+document.getElementById('searchBox').addEventListener('input', function() {
+    const q = this.value.toLowerCase();
+    if (currentTab==='online') {
+        renderOnline(allOnline.filter(u=>(u.name+u.username+u.role).toLowerCase().includes(q)));
+    } else if (currentTab==='activity') {
+        const filtered = allActivity.filter(a=>(a.action+a.desc+a.user).toLowerCase().includes(q));
+        if (pgActivity) { pgActivity.setData(filtered); pgActivity.render(); }
+    } else {
+        const filtered = allLogin.filter(l=>(l.name+l.role+l.status).toLowerCase().includes(q));
+        if (pgLogin) { pgLogin.setData(filtered); pgLogin.render(); }
+    }
+});
+
+// ── Main refresh ───────────────────────────────────────────────
+async function refreshAll() {
+    allOnline   = DataService.getOnlineStatuses();
+    allActivity = await DataService.getActivityLogs();
+    allLogin    = await DataService.getLoginHistory();
+
+    renderOnline(allOnline);
+
+    if (!pgActivity) pgActivity = new Paginator(allActivity, 10, renderActivityRows, 'activityPagination');
+    else pgActivity.setData(allActivity);
+    pgActivity.render();
+
+    if (!pgLogin) pgLogin = new Paginator(allLogin, 10, renderLoginRows, 'loginPagination');
+    else pgLogin.setData(allLogin);
+    pgLogin.render();
+
+    await updateStats();
+    updateTabCount();
+}
+
+// ── Auto-refresh countdown ─────────────────────────────────────
+let countdown = 30;
+setInterval(() => {
+    countdown--;
+    document.getElementById('countdown').textContent = countdown;
+    if (countdown <= 0) { countdown = 30; refreshAll(); }
+}, 1000);
+
+// ── Init ───────────────────────────────────────────────────────
+refreshAll();
+</script>
+</body>
+</html>

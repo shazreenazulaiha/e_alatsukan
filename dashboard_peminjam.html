@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="ms">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-AlatSukan | Papan Pemuka Peminjam</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Style -->
+    <link rel="stylesheet" href="assets/e_alatsukan/css/style.css">
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <!-- Data & UI Services -->
+    <script src="assets/e_alatsukan/js/data-service.js?v=3"></script>
+    <script src="assets/e_alatsukan/js/ui-components.js?v=2"></script>
+    <script src="assets/e_alatsukan/js/profile-manager.js?v=2"></script>
+    <style>
+        .welcome-banner {
+            background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+            color: white;
+            border-radius: 16px;
+            padding: 2.5rem;
+            box-shadow: 0 10px 25px rgba(79, 70, 229, 0.15);
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .welcome-banner::after {
+            content: '';
+            position: absolute;
+            top: -20%;
+            right: -10%;
+            width: 300px;
+            height: 300px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .action-card {
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+            transition: all 0.3s ease;
+            text-align: center;
+            padding: 1.5rem;
+            background: var(--card-bg, #ffffff);
+            color: var(--text-main, #212529);
+        }
+
+        .action-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(79, 70, 229, 0.1);
+            border-color: #4f46e5;
+        }
+
+        .action-icon {
+            font-size: 2.5rem;
+            color: #4f46e5;
+            margin-bottom: 1rem;
+            transition: color 0.3s ease;
+        }
+
+        .item-preview-card {
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+            background: var(--card-bg, #ffffff);
+            transition: transform 0.3s ease, border-color 0.3s ease, background-color 0.3s ease;
+        }
+
+        .item-preview-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .item-preview-img {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+        }
+
+        .bg-indigo-light {
+            background-color: rgba(99, 102, 241, 0.12);
+            color: #6366f1;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* ── Dark Mode Overrides ── */
+        html[data-theme="dark"] .welcome-banner {
+            background: linear-gradient(135deg, #312e81 0%, #1e1b4b 100%);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        html[data-theme="dark"] .action-card {
+            background: var(--card-bg-glass);
+            border-color: var(--border-color);
+        }
+
+        html[data-theme="dark"] .action-card:hover {
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4);
+            border-color: #818cf8;
+        }
+
+        html[data-theme="dark"] .action-icon {
+            color: #818cf8;
+        }
+
+        html[data-theme="dark"] .bg-indigo-light {
+            background-color: rgba(129, 140, 248, 0.15);
+            color: #818cf8;
+        }
+
+        html[data-theme="dark"] .item-preview-card {
+            border-color: var(--border-color);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        html[data-theme="dark"] .badge.bg-light {
+            background-color: var(--sidebar-hover-bg) !important;
+            color: var(--text-muted) !important;
+        }
+
+        html[data-theme="dark"] .badge.bg-purple {
+            background-color: rgba(79, 70, 229, 0.15) !important;
+            color: #818cf8 !important;
+        }
+
+        #featuredEquipment {
+            max-height: 320px;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding-right: 8px;
+        }
+
+        /* Beautiful Custom Scrollbar for Featured Equipment */
+        #featuredEquipment::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        #featuredEquipment::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        #featuredEquipment::-webkit-scrollbar-thumb {
+            background-color: #cbd5e1;
+            border-radius: 10px;
+        }
+
+        #featuredEquipment::-webkit-scrollbar-thumb:hover {
+            background-color: #94a3b8;
+        }
+
+        html[data-theme="dark"] #featuredEquipment::-webkit-scrollbar-thumb {
+            background-color: #475569;
+        }
+
+        html[data-theme="dark"] #featuredEquipment::-webkit-scrollbar-thumb:hover {
+            background-color: #64748b;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="main-wrapper">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar"></aside>
+
+        <!-- Page Wrapper -->
+        <div class="page-wrapper">
+            <!-- Topbar -->
+            <header class="topbar"></header>
+
+            <!-- Main Content -->
+            <div class="container-fluid">
+
+                <!-- Welcome Banner -->
+                <div class="welcome-banner">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h2 class="fw-bold mb-2">Selamat Datang, <span id="borrowerName">Peminjam</span>!</h2>
+                            <p class="mb-0 text-white-50 fs-5">Sedia untuk bersukan hari ini? Pilih alatan kegemaran
+                                anda dan buat tempahan dengan pantas melalui sistem pintar E-AlatSukan.</p>
+                        </div>
+                        <div class="col-md-4 text-end d-none d-md-block">
+                            <i class="fas fa-running" style="font-size: 6rem; opacity: 0.2;"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Personal Stats Cards -->
+                <div class="row mb-4">
+                    <div class="col-md-3 col-sm-6 mb-3">
+                        <div class="card stat-card border-0 shadow-sm">
+                            <div class="stat-info">
+                                <h3 id="statTotal">0</h3>
+                                <span>Jumlah Tempahan</span>
+                            </div>
+                            <div class="stat-icon bg-cyan">
+                                <i class="fas fa-list-alt"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-sm-6 mb-3">
+                        <div class="card stat-card border-0 shadow-sm">
+                            <div class="stat-info">
+                                <h3 id="statBorrowed">0</h3>
+                                <span>Sedang Dipinjam</span>
+                            </div>
+                            <div class="stat-icon bg-success">
+                                <i class="fas fa-hand-holding-heart"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-sm-6 mb-3">
+                        <div class="card stat-card border-0 shadow-sm">
+                            <div class="stat-info">
+                                <h3 id="statPending">0</h3>
+                                <span>Menunggu Kelulusan</span>
+                            </div>
+                            <div class="stat-icon bg-warning">
+                                <i class="fas fa-hourglass-half"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-sm-6 mb-3">
+                        <div class="card stat-card border-0 shadow-sm">
+                            <div class="stat-info">
+                                <h3 id="statReturned">0</h3>
+                                <span>Alatan Pulang</span>
+                            </div>
+                            <div class="stat-icon bg-indigo-light">
+                                <i class="fas fa-undo-alt"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Action Buttons -->
+                <h4 class="fw-bold mb-3"><i class="fas fa-bolt text-warning me-2"></i>Pautan Pantas</h4>
+                <div class="row mb-4">
+                    <div class="col-md-4 mb-3">
+                        <a href="katalog.html" class="text-decoration-none">
+                            <div class="action-card">
+                                <div class="action-icon"><i class="fas fa-volleyball-ball"></i></div>
+                                <h5 class="fw-bold mb-1">Tempah Alatan Baru</h5>
+                                <span class="text-muted small">Teroka katalog alatan sukan & buat tempahan</span>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <a href="tempahan_saya.html" class="text-decoration-none">
+                            <div class="action-card">
+                                <div class="action-icon"><i class="fas fa-clipboard-list"></i></div>
+                                <h5 class="fw-bold mb-1">Status Tempahan Saya</h5>
+                                <span class="text-muted small">Semak kelulusan & sejarah peminjaman anda</span>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <a href="kalendar.html" class="text-decoration-none">
+                            <div class="action-card">
+                                <div class="action-icon"><i class="fas fa-calendar-alt"></i></div>
+                                <h5 class="fw-bold mb-1">Kalendar Tempahan</h5>
+                                <span class="text-muted small">Lihat tarikh tempahan alatan sukan aktif</span>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <!-- Featured Sports Equipment Grid -->
+                    <div class="col-lg-5 mb-4">
+                        <div class="card p-4 border-0 shadow-sm h-100">
+                            <h4 class="fw-bold mb-3"><i class="fas fa-fire-alt text-danger me-2"></i>Alatan Pilihan
+                                Pintas</h4>
+                            <div class="row g-3" id="featuredEquipment">
+                                <div class="col-12 text-center py-4 text-muted">Sedang memuatkan...</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Personal Bookings Table -->
+                    <div class="col-lg-7 mb-4">
+                        <div class="card p-4 border-0 shadow-sm h-100">
+                            <h4 class="fw-bold mb-3"><i class="fas fa-history text-primary me-2"></i>Tempahan Terkini
+                                Saya</h4>
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th># ID Tempahan</th>
+                                            <th>Alat Sukan</th>
+                                            <th>Kuantiti</th>
+                                            <th>Tarikh Mula</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="personalBookingsTable">
+                                        <tr>
+                                            <td colspan="5" class="text-center py-4 text-muted">Sedang memuatkan...</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div> <!-- End Container Fluid -->
+
+            <!-- Footer -->
+            <footer class="footer text-center text-muted py-3 mt-auto bg-white border-top">
+                &copy; 2026 Hak Cipta Terpelihara E-AlatSukan. Direka dengan <i class="fas fa-heart text-danger"></i>
+            </footer>
+        </div> <!-- End Page Wrapper -->
+    </div> <!-- End Main Wrapper -->
+
+    <!-- Bootstrap 5 JS Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Custom Script to Load Dashboard Data -->
+    <script>
+        // Initialize UI Components for Borrower
+        UI.init("Papan Pemuka Peminjam");
+
+        async function initDashboard() {
+            const profile = typeof getProfile === 'function' ? getProfile() : null;
+            if (!profile) return;
+
+            // Set welcome name
+            document.getElementById('borrowerName').innerText = profile.name;
+
+            // Load data
+            const bookings = await DataService.getBookings();
+            const inventory = await DataService.getInventory();
+
+            // Filter user bookings robustly
+            const userId = profile.username || profile.id;
+            const myBookings = bookings.filter(b => b.userId === userId || b.user === profile.name);
+
+            // Compute personal stats
+            const totalBookings = myBookings.length;
+            const activeBookings = myBookings.filter(b => b.status === 'Approved').length;
+            const pendingApprovals = myBookings.filter(b => b.status === 'Pending').length;
+            const returnedBookings = myBookings.filter(b => b.status === 'Returned').length;
+
+            // Render stats
+            document.getElementById('statTotal').innerText = totalBookings;
+            document.getElementById('statBorrowed').innerText = activeBookings;
+            document.getElementById('statPending').innerText = pendingApprovals;
+            document.getElementById('statReturned').innerText = returnedBookings;
+
+            // Render Featured Equipment (Pilihan Pintas) - first 3 active and in-stock items
+            const featuredContainer = document.getElementById('featuredEquipment');
+            if (featuredContainer) {
+                featuredContainer.innerHTML = '';
+                const availableItems = inventory.filter(i => (parseInt(i.available !== undefined ? i.available : i.kuantiti) || 0) > 0 && i.status !== 'Rosak');
+
+                if (availableItems.length === 0) {
+                    featuredContainer.innerHTML = '<div class="col-12 text-center text-muted py-4">Tiada alatan tersedia untuk dipinjam pada masa ini.</div>';
+                } else {
+                    availableItems.forEach(item => {
+                        const stock = item.available !== undefined ? item.available : item.kuantiti;
+                        const name = item.name || item.nama;
+                        const img = item.image || `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=random&color=fff&size=128`;
+
+                        const col = document.createElement('div');
+                        col.className = 'col-12';
+                        col.innerHTML = `
+                            <div class="card item-preview-card p-2 shadow-sm">
+                                <div class="d-flex align-items-center">
+                                    <img src="${img}" class="rounded" style="width: 70px; height: 70px; object-fit: cover;" alt="${name}">
+                                    <div class="ms-3 flex-grow-1">
+                                        <h6 class="fw-bold mb-1 text-truncate" style="max-width: 180px;">${name}</h6>
+                                        <div class="d-flex gap-2 align-items-center">
+                                            <span class="badge bg-purple" style="background-color: #eff6ff; color: #3b82f6; font-size: 0.7rem;">Stok: ${stock}</span>
+                                            <span class="badge bg-light text-secondary" style="font-size: 0.7rem;">${item.category || item.kategori || 'Sukan'}</span>
+                                        </div>
+                                    </div>
+                                    <div class="text-end">
+                                        <a href="borang_tempahan.html?id=${item.id}" class="btn btn-sm btn-primary px-3 rounded-pill" style="font-size: 0.8rem; background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%); border: none;">
+                                            Tempah <i class="fas fa-chevron-right ms-1" style="font-size: 0.7rem;"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                        featuredContainer.appendChild(col);
+                    });
+                }
+            }
+
+            // Render Recent Personal Bookings
+            const tableBody = document.getElementById('personalBookingsTable');
+            if (tableBody) {
+                tableBody.innerHTML = '';
+                const recentMyBookings = myBookings.slice(-5).reverse();
+
+                if (recentMyBookings.length === 0) {
+                    tableBody.innerHTML = '<tr><td colspan="5" class="text-center py-5 text-muted"><i class="fas fa-clipboard fs-2 mb-2 text-white-50"></i><br>Tiada tempahan aktif dikesan.<br><a href="katalog.html" class="btn btn-sm btn-outline-primary mt-2">Mula Meminjam Sekarang</a></td></tr>';
+                } else {
+                    recentMyBookings.forEach(b => {
+                        let statusBadge = '';
+                        if (b.status === 'Pending') statusBadge = '<span class="badge bg-warning text-dark rounded-pill px-2">Pending</span>';
+                        else if (b.status === 'Approved') statusBadge = '<span class="badge bg-success rounded-pill px-2">Approved</span>';
+                        else if (b.status === 'Returned') statusBadge = '<span class="badge bg-info rounded-pill px-2">Returned</span>';
+                        else statusBadge = `<span class="badge bg-danger rounded-pill px-2">${b.status}</span>`;
+
+                        const row = document.createElement('tr');
+                        row.innerHTML = `
+                            <td><strong>#${b.id || b.bookingId}</strong></td>
+                            <td class="text-truncate" style="max-width: 160px;">${b.item || b.itemName}</td>
+                            <td>${b.kuantiti} unit</td>
+                            <td><small>${b.date || b.tarikh_pinjam}</small></td>
+                            <td>${statusBadge}</td>
+                        `;
+                        tableBody.appendChild(row);
+                    });
+                }
+            }
+        }
+
+        initDashboard();
+    </script>
+</body>
+
+</html>

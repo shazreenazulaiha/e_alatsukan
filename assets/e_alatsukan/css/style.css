@@ -1,0 +1,806 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
+
+:root {
+    --primary-color: #4f46e5;
+    --primary-gradient: linear-gradient(135deg, #4f46e5 0%, #3b82f6 100%);
+    --secondary-color: #10b981;
+    --sidebar-bg: #ffffff;
+    --sidebar-text: #64748b;
+    --sidebar-hover-bg: #f8fafc;
+    --sidebar-hover-text: #4f46e5;
+    --body-bg: #f1f5f9;
+    --text-main: #1e293b;
+    --text-muted: #94a3b8;
+    --card-bg: #ffffff;
+    --card-bg-glass: rgba(255, 255, 255, 0.9);
+    --header-bg: #ffffff;
+    --border-color: #e2e8f0;
+    --input-bg: #f8fafc;
+}
+
+html[data-theme="dark"] {
+    --sidebar-bg: #1e293b !important;
+    --sidebar-text: #94a3b8 !important;
+    --sidebar-hover-bg: #334155 !important;
+    --sidebar-hover-text: #ffffff !important;
+    --body-bg: #0f172a !important;
+    --text-main: #f8fafc !important;
+    --text-muted: #94a3b8 !important;
+    --card-bg: #1e293b !important;
+    --card-bg-glass: rgba(30, 41, 59, 0.9) !important;
+    --header-bg: #1e293b !important;
+    --border-color: #334155 !important;
+    --input-bg: #0f172a !important;
+}
+
+/* Force text color in dark mode */
+html[data-theme="dark"] body,
+html[data-theme="dark"] h1,
+html[data-theme="dark"] h2,
+html[data-theme="dark"] h3,
+html[data-theme="dark"] h4,
+html[data-theme="dark"] h5,
+html[data-theme="dark"] h6,
+html[data-theme="dark"] p,
+html[data-theme="dark"] span,
+html[data-theme="dark"] label,
+html[data-theme="dark"] td,
+html[data-theme="dark"] th,
+html[data-theme="dark"] .sidebar-brand h3,
+html[data-theme="dark"] .topbar h4,
+html[data-theme="dark"] .stat-info h3 {
+    color: var(--text-main) !important;
+}
+
+html[data-theme="dark"] .text-muted,
+html[data-theme="dark"] small {
+    color: var(--text-muted) !important;
+}
+
+/* Table Dark Mode Overrides */
+html[data-theme="dark"] .table {
+    color: var(--text-main) !important;
+    border-color: var(--border-color) !important;
+}
+
+html[data-theme="dark"] .table th,
+html[data-theme="dark"] .table td {
+    background-color: transparent !important;
+    color: var(--text-main) !important;
+    border-color: var(--border-color) !important;
+}
+
+html[data-theme="dark"] .table-striped tbody tr:nth-of-type(odd) {
+    background-color: rgba(255, 255, 255, 0.03) !important;
+    color: var(--text-main) !important;
+}
+
+html[data-theme="dark"] .table-hover tbody tr:hover {
+    background-color: rgba(255, 255, 255, 0.05) !important;
+    color: var(--text-main) !important;
+}
+
+html[data-theme="dark"] .table-light {
+    --bs-table-bg: var(--sidebar-hover-bg) !important;
+    --bs-table-color: var(--text-main) !important;
+    --bs-table-border-color: var(--border-color) !important;
+    background-color: var(--sidebar-hover-bg) !important;
+    color: var(--text-main) !important;
+}
+
+html[data-theme="dark"] .table thead.table-light th {
+    background-color: var(--sidebar-hover-bg) !important;
+    color: var(--text-main) !important;
+    border-color: var(--border-color) !important;
+}
+
+/* Pagination Dark Mode */
+html[data-theme="dark"] .page-link {
+    background-color: var(--card-bg) !important;
+    border-color: var(--border-color) !important;
+    color: var(--text-main) !important;
+}
+
+html[data-theme="dark"] .page-item.active .page-link {
+    background-color: var(--primary-color) !important;
+    border-color: var(--primary-color) !important;
+    color: #ffffff !important;
+}
+
+html[data-theme="dark"] .page-item.disabled .page-link {
+    background-color: var(--sidebar-hover-bg) !important;
+    border-color: var(--border-color) !important;
+    color: var(--text-muted) !important;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background-color: var(--body-bg);
+    color: var(--text-main);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+* {
+    transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+/* ============================================================== 
+   Sidebar 
+   ============================================================== */
+.main-wrapper {
+    display: flex;
+    width: 100%;
+}
+
+.sidebar {
+    width: 260px;
+    background: var(--sidebar-bg);
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.04);
+    position: fixed;
+    height: 100vh;
+    z-index: 100;
+    transition: 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.sidebar-brand {
+    padding: 24px;
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.sidebar-brand h3 {
+    margin: 0;
+    color: var(--text-main);
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    font-size: 1.4rem;
+    display: flex;
+    align-items: center;
+}
+
+.sidebar-brand h3 i {
+    background: var(--primary-gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-right: 12px;
+    font-size: 1.6rem;
+}
+
+.sidebar-nav {
+    padding: 20px 0;
+}
+
+.sidebar-nav ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.sidebar-nav ul li {
+    padding: 4px 20px;
+}
+
+.sidebar-nav ul li a {
+    color: var(--sidebar-text);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    padding: 12px 18px;
+    border-radius: 12px;
+    transition: all 0.3s ease;
+    font-weight: 500;
+    font-size: 0.95rem;
+}
+
+.sidebar-nav ul li a i {
+    margin-right: 15px;
+    font-size: 1.2rem;
+    width: 24px;
+    text-align: center;
+    transition: all 0.3s ease;
+}
+
+.sidebar-nav ul li a:hover {
+    background: var(--sidebar-hover-bg);
+    color: var(--sidebar-hover-text);
+    transform: translateX(4px);
+}
+
+.sidebar-nav ul li a.active {
+    background: var(--primary-gradient);
+    color: #fff;
+    box-shadow: 0 4px 15px rgba(79, 70, 229, 0.3);
+}
+
+/* ============================================================== 
+   Page Wrapper
+   ============================================================== */
+.page-wrapper {
+    margin-left: 260px;
+    width: calc(100% - 260px);
+    transition: 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ============================================================== 
+   Header 
+   ============================================================== */
+.topbar {
+    background: var(--header-bg);
+    padding: 16px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.topbar .nav-toggler {
+    color: var(--text-main);
+    font-size: 1.5rem;
+    cursor: pointer;
+    display: none;
+}
+
+.topbar h4 {
+    font-weight: 700;
+    color: var(--text-main);
+}
+
+.topbar .user-profile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+}
+
+.topbar .user-profile img {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    object-fit: cover;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    border: 2px solid var(--sidebar-bg);
+}
+
+.topbar .user-profile span {
+    font-weight: 600;
+    color: var(--text-main);
+}
+
+/* ============================================================== 
+   Content 
+   ============================================================== */
+.container-fluid {
+    padding: 32px;
+    flex-grow: 1;
+}
+
+.page-title {
+    margin-bottom: 24px;
+    font-weight: 700;
+    color: var(--text-main);
+    font-size: 1.8rem;
+}
+
+.card {
+    border: none;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03);
+    background: var(--card-bg-glass);
+    backdrop-filter: blur(10px);
+    margin-bottom: 30px;
+    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.06);
+}
+
+/* Lightbox Modal */
+.lightbox-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    padding-top: 50px;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.9);
+    backdrop-filter: blur(5px);
+}
+
+.lightbox-content {
+    margin: auto;
+    display: block;
+    max-width: 80%;
+    max-height: 80vh;
+    border-radius: 12px;
+    animation: zoom 0.3s;
+}
+
+@keyframes zoom {
+    from {
+        transform: scale(0)
+    }
+
+    to {
+        transform: scale(1)
+    }
+}
+
+.lightbox-close {
+    position: absolute;
+    top: 25px;
+    right: 35px;
+    color: #f1f1f1;
+    font-size: 40px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.card-title {
+    font-weight: 700;
+    color: var(--text-main);
+    font-size: 1.2rem;
+}
+
+/* ============================================================== 
+   Cards & Stats 
+   ============================================================== */
+.stat-card {
+    padding: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-radius: 20px;
+}
+
+.stat-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    color: #fff;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+}
+
+.stat-info h3 {
+    margin: 0;
+    font-weight: 800;
+    font-size: 2rem;
+    color: var(--text-main);
+}
+
+.stat-info span {
+    color: var(--text-muted);
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* Beautiful Icon Gradients */
+.bg-cyan {
+    background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+}
+
+.bg-success {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+}
+
+.bg-warning {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+}
+
+.bg-danger {
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+}
+
+/* ============================================================== 
+   Tables
+   ============================================================== */
+.table {
+    margin-bottom: 0;
+}
+
+.table th {
+    font-weight: 600;
+    color: var(--sidebar-text);
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    letter-spacing: 0.5px;
+    border-bottom: 2px solid var(--border-color);
+}
+
+.table td {
+    color: var(--text-main);
+    font-weight: 500;
+    padding: 16px 12px;
+    vertical-align: middle;
+}
+
+/* ============================================================== 
+   Item Cards (Katalog)
+   ============================================================== */
+.item-card {
+    overflow: hidden;
+    position: relative;
+}
+
+.item-card img {
+    height: 220px;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+}
+
+.item-card:hover img {
+    transform: scale(1.05);
+}
+
+.item-card .badge {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    padding: 8px 16px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    border-radius: 30px;
+    backdrop-filter: blur(4px);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+.item-card .card-body {
+    padding: 24px;
+}
+
+.item-card .btn {
+    border-radius: 12px;
+    font-weight: 600;
+    padding: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* Buttons */
+.btn-primary {
+    background: var(--primary-gradient);
+    border: none;
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+    transition: all 0.3s ease;
+}
+
+.btn-primary:hover {
+    box-shadow: 0 6px 16px rgba(79, 70, 229, 0.4);
+    transform: translateY(-2px);
+}
+
+.btn-outline-primary {
+    color: var(--primary-color);
+    border: 2px solid var(--primary-color);
+}
+
+.btn-outline-primary:hover {
+    background: var(--primary-gradient);
+    border-color: transparent;
+}
+
+/* ============================================================== 
+   Forms
+   ============================================================== */
+.form-control, .form-select {
+    border-radius: 12px;
+    padding: 16px 20px;
+    font-size: 1rem;
+    border: 1px solid var(--border-color);
+    font-weight: 500;
+    color: var(--text-main);
+    background-color: var(--input-bg);
+    transition: all 0.3s ease;
+}
+
+.form-control:focus, .form-select:focus {
+    background-color: var(--card-bg);
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+}
+
+.card-header.bg-primary {
+    background: var(--primary-gradient) !important;
+}
+
+/* ============================================================== 
+   Notifications
+   ============================================================== */
+.notif-dropdown {
+    width: 320px;
+    padding: 0;
+    border: none;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+}
+
+.notif-header {
+    background: var(--primary-gradient);
+    color: #ffffff;
+    padding: 15px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.notif-body {
+    max-height: 350px;
+    overflow-y: auto;
+}
+
+.notif-item {
+    padding: 15px 20px;
+    border-bottom: 1px solid var(--border-color);
+    transition: all 0.2s ease;
+    cursor: pointer;
+    display: flex;
+    gap: 15px;
+}
+
+.notif-item:hover {
+    background: var(--sidebar-hover-bg);
+}
+
+.notif-item.unread {
+    background: rgba(79, 70, 229, 0.03);
+    border-left: 3px solid var(--primary-color);
+}
+
+.notif-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.notif-content h6 {
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.notif-content p {
+    margin: 2px 0 0;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+.notif-content span {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+}
+
+.notif-footer {
+    padding: 10px;
+    text-align: center;
+    border-top: 1px solid var(--border-color);
+}
+
+.topbar .nav-icon {
+    position: relative;
+    font-size: 1.5rem;
+    color: var(--text-main);
+    cursor: pointer;
+    padding: 8px;
+    border-radius: 10px;
+    transition: all 0.2s ease;
+}
+
+.topbar .nav-icon:hover {
+    background: var(--sidebar-hover-bg);
+    color: var(--primary-color);
+}
+
+.topbar .nav-icon .badge {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    font-size: 0.6rem;
+    padding: 3px 5px;
+}
+
+/* ============================================================== 
+   Calendar 
+   ============================================================== */
+#calendar {
+    background: var(--card-bg);
+    padding: 20px;
+    border-radius: 20px;
+}
+
+.fc-header-toolbar {
+    margin-bottom: 25px !important;
+}
+
+.fc-button-primary {
+    background: var(--primary-gradient) !important;
+    border: none !important;
+    border-radius: 10px !important;
+    padding: 8px 16px !important;
+    text-transform: capitalize !important;
+    font-weight: 600 !important;
+}
+
+.fc-event {
+    cursor: pointer;
+    border: none !important;
+    padding: 2px 5px !important;
+    border-radius: 4px !important;
+    font-size: 0.85rem !important;
+}
+
+/* ============================================================== 
+   Responsive 
+   ============================================================== */
+@media (max-width: 992px) {
+    .sidebar {
+        margin-left: -260px;
+    }
+
+    .sidebar.show {
+        margin-left: 0;
+    }
+
+    .page-wrapper {
+        margin-left: 0;
+        width: 100%;
+    }
+
+    .topbar .nav-toggler {
+        display: block;
+    }
+}
+
+/* Dark mode specifics for FullCalendar */
+:root[data-theme="dark"] .fc {
+    color: var(--text-main);
+}
+
+:root[data-theme="dark"] .fc-theme-standard td,
+:root[data-theme="dark"] .fc-theme-standard th {
+    border-color: var(--border-color);
+}
+
+:root[data-theme="dark"] .fc-daygrid-day-number,
+:root[data-theme="dark"] .fc-col-header-cell-cushion {
+    color: var(--text-main);
+}
+
+:root[data-theme="dark"] .fc-list-event:hover td {
+    background: var(--sidebar-hover-bg);
+}
+
+/* Dark mode overrides for other components */
+:root[data-theme="dark"] .modal-content {
+    background-color: var(--card-bg);
+    color: var(--text-main);
+}
+
+:root[data-theme="dark"] .notif-dropdown {
+    background-color: var(--card-bg);
+}
+
+:root[data-theme="dark"] .notif-item.unread {
+    background: rgba(79, 70, 229, 0.1);
+}
+
+:root[data-theme="dark"] .table th {
+    color: var(--text-muted);
+}
+
+:root[data-theme="dark"] .list-group-item {
+    background-color: transparent;
+    color: var(--text-main);
+}
+
+:root[data-theme="dark"] .footer {
+    background-color: var(--header-bg) !important;
+    border-color: var(--border-color) !important;
+}
+
+/* Theme Toggle Button */
+.theme-toggle {
+    background: none;
+    border: none;
+    color: var(--text-main);
+    font-size: 1.4rem;
+    cursor: pointer;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+}
+
+.theme-toggle:hover {
+    background: var(--sidebar-hover-bg);
+    color: var(--primary-color);
+}
+
+/* SweetAlert2 (Pop-up Notifikasi) Dark Mode Overrides */
+html[data-theme="dark"] .swal2-popup,
+html[data-theme="dark"] .swal2-toast {
+    background: var(--card-bg) !important;
+    color: var(--text-main) !important;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5) !important;
+}
+
+html[data-theme="dark"] .swal2-title,
+html[data-theme="dark"] .swal2-html-container {
+    color: var(--text-main) !important;
+}
+
+/* Premium Form & Card Dark Mode Overrides */
+html[data-theme="dark"] .form-control,
+html[data-theme="dark"] .form-select {
+    color: var(--text-main) !important;
+    background-color: var(--input-bg) !important;
+    border-color: var(--border-color) !important;
+}
+
+html[data-theme="dark"] .form-control:focus,
+html[data-theme="dark"] .form-select:focus {
+    background-color: var(--card-bg) !important;
+    border-color: #818cf8 !important;
+    box-shadow: 0 0 0 4px rgba(129, 140, 248, 0.15) !important;
+}
+
+html[data-theme="dark"] .img-thumbnail {
+    background-color: var(--sidebar-hover-bg) !important;
+    border-color: var(--border-color) !important;
+}
+
+html[data-theme="dark"] input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(1) !important;
+    cursor: pointer;
+}
+
+html[data-theme="dark"] .btn-outline-secondary {
+    color: var(--text-muted) !important;
+    border-color: var(--border-color) !important;
+}
+
+html[data-theme="dark"] .btn-outline-secondary:hover {
+    background-color: var(--sidebar-hover-bg) !important;
+    color: var(--text-main) !important;
+}
+
+html[data-theme="dark"] .text-primary {
+    color: #818cf8 !important;
+}
+
+html[data-theme="dark"] ::placeholder {
+    color: var(--text-muted) !important;
+    opacity: 0.6 !important;
+}
+
+html[data-theme="dark"] .bg-secondary {
+    background-color: var(--sidebar-hover-bg) !important;
+    color: var(--text-muted) !important;
+}

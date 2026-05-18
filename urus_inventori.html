@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="ms">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-AlatSukan | Urus Inventori</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="assets/e_alatsukan/css/style.css">
+
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <!-- JS Services -->
+    <script src="assets/e_alatsukan/js/data-service.js?v=3"></script>
+    <script src="assets/e_alatsukan/js/ui-components.js?v=2"></script>
+    <script src="assets/e_alatsukan/js/notifications.js?v=2"></script>
+    <script src="assets/e_alatsukan/js/profile-manager.js?v=2"></script>
+    <script src="assets/e_alatsukan/js/pagination.js?v=2"></script>
+</head>
+
+<body>
+
+    <div class="main-wrapper">
+
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar"></aside>
+
+        <!-- Page Wrapper -->
+        <div class="page-wrapper">
+
+            <!-- Topbar -->
+            <header class="topbar"></header>
+
+            <!-- Main Content -->
+            <div class="container-fluid">
+
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h3 class="page-title mb-0">
+                        Pengurusan Inventori Alat Sukan
+                    </h3>
+
+                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#alatanModal"
+                        id="btnTambahAlatan">
+
+                        <i class="fas fa-plus me-2"></i>
+                        Tambah Alatan Baru
+                    </button>
+                </div>
+
+                <!-- CARD -->
+                <div class="card p-4 shadow-sm border-0">
+
+                    <div class="table-responsive">
+
+                        <table class="table table-hover align-middle" id="inventoriTable">
+
+                            <thead class="table-light">
+                                <tr>
+                                    <th>ID Alatan</th>
+                                    <th>Gambar</th>
+                                    <th>Nama Alat Sukan</th>
+                                    <th>Kategori</th>
+                                    <th>Jumlah Stok</th>
+                                    <th>Stok Tersedia</th>
+                                    <th>Status</th>
+                                    <th>Tindakan</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                <!-- Data dynamically loaded -->
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                    <!-- Pagination -->
+                    <nav id="inventoriPagination"></nav>
+
+                </div>
+
+            </div>
+
+            <!-- Footer -->
+            <footer class="footer text-center text-muted py-3 mt-auto bg-white border-top">
+                &copy; 2026 Hak Cipta Terpelihara E-AlatSukan.
+                Direka dengan <i class="fas fa-heart text-danger"></i>
+            </footer>
+
+        </div>
+
+    </div>
+
+    <!-- MODAL -->
+    <div class="modal fade" id="alatanModal" tabindex="-1" aria-hidden="true">
+
+        <div class="modal-dialog modal-dialog-centered">
+
+            <div class="modal-content">
+
+                <div class="modal-header bg-primary text-white">
+
+                    <h5 class="modal-title" id="alatanModalTitle">
+                        <i class="fas fa-box me-2"></i>
+                        Tambah Alatan Baru
+                    </h5>
+
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal">
+                    </button>
+
+                </div>
+
+                <div class="modal-body">
+
+                    <form id="formAlatan">
+
+                        <!-- Nama -->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">
+                                Nama Alatan
+                            </label>
+
+                            <input type="text" class="form-control" id="inputNamaAlatan" required>
+                        </div>
+
+                        <!-- Kategori -->
+                        <div class="mb-3">
+
+                            <label class="form-label fw-bold">
+                                Kategori
+                            </label>
+
+                            <select class="form-select" id="inputKategori" required>
+
+                                <option value="Padang">Padang</option>
+                                <option value="Gelanggang">Gelanggang</option>
+                                <option value="Dalaman">Dalaman</option>
+                                <option value="Bola">Bola</option>
+                                <option value="Raket">Raket</option>
+
+                            </select>
+
+                        </div>
+
+                        <!-- Kuantiti -->
+                        <div class="mb-3">
+
+                            <label class="form-label fw-bold">
+                                Kuantiti
+                            </label>
+
+                            <input type="number" class="form-control" id="inputKuantiti" min="0" required>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+                <div class="modal-footer border-top-0">
+
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+
+                        Batal
+                    </button>
+
+                    <button type="button" class="btn btn-primary" id="btnSimpanAlatan">
+
+                        Simpan
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+
+        // INIT UI
+        UI.init("Pengurusan Inventori Alat Sukan");
+
+        // ELEMENTS
+        const modalTitle =
+            document.getElementById('alatanModalTitle');
+
+        const formAlatan =
+            document.getElementById('formAlatan');
+
+        const btnSimpan =
+            document.getElementById('btnSimpanAlatan');
+
+        const tableBody =
+            document.querySelector('#inventoriTable tbody');
+
+        // VARIABLES
+        let isEditing = false;
+        let editId = null;
+        let pg = null;
+        let currentEditingItem = null;
+
+        // ============================================
+        // RENDER TABLE ROWS
+        // ============================================
+        function renderRows(pageData) {
+
+            tableBody.innerHTML = '';
+
+            if (!pageData || pageData.length === 0) {
+
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="8"
+                            class="text-center text-muted py-4">
+
+                            Tiada rekod inventori dijumpai.
+                        </td>
+                    </tr>
+                `;
+
+                return;
+            }
+
+            pageData.forEach(item => {
+
+                const nama =
+                    item.name || item.nama || '-';
+
+                const kategori =
+                    item.category || item.kategori || '-';
+
+                const totalStock = Number(
+                    item.totalStock ??
+                    item.kuantiti ??
+                    0
+                );
+
+                const availableStock = Number(
+                    item.available ??
+                    item.stokTersedia ??
+                    totalStock
+                );
+
+                // STATUS
+                let statusBadge = '';
+
+                if (availableStock > 5) {
+
+                    statusBadge =
+                        '<span class="badge bg-success">Tersedia</span>';
+
+                } else if (availableStock > 0) {
+
+                    statusBadge =
+                        '<span class="badge bg-warning text-dark">Tinggal Sedikit</span>';
+
+                } else {
+
+                    statusBadge =
+                        '<span class="badge bg-danger">Kehabisan Stok</span>';
+                }
+
+                // IMAGE
+                const imgSrc = item.image
+                    ? item.image
+                    : `https://ui-avatars.com/api/?name=${encodeURIComponent(nama)}&background=random`;
+
+                const row = document.createElement('tr');
+
+                row.innerHTML = `
+                    <td>#${item.id}</td>
+
+                    <td>
+                        <img
+                            src="${imgSrc}"
+                            width="50"
+                            height="50"
+                            class="rounded"
+                            style="object-fit:cover;"
+                            alt="${nama}"
+
+                            onerror="
+                                this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(nama)}&background=random'
+                            "
+                        >
+                    </td>
+
+                    <td>${nama}</td>
+                    <td>${kategori}</td>
+                    <td>${totalStock}</td>
+                    <td>${availableStock}</td>
+                    <td>${statusBadge}</td>
+
+                    <td>
+
+                        <button
+                            class="btn btn-sm btn-info text-white btn-edit-alatan me-1"
+                            data-id="${item.id}">
+
+                            <i class="fas fa-edit"></i>
+                        </button>
+
+                        <button
+                            class="btn btn-sm btn-danger btn-delete-alatan"
+                            data-id="${item.id}">
+
+                            <i class="fas fa-trash"></i>
+                        </button>
+
+                    </td>
+                `;
+
+                tableBody.appendChild(row);
+
+            });
+
+        }
+
+        // ============================================
+        // RENDER TABLE
+        // ============================================
+        async function renderTable() {
+
+            let inventory = [];
+
+            try {
+
+                inventory = await DataService.getInventory();
+
+                if (!Array.isArray(inventory)) {
+                    inventory = inventory.data || [];
+                }
+
+            } catch (error) {
+
+                console.error(error);
+
+                showToast(
+                    'Gagal memuatkan inventori.',
+                    'error'
+                );
+
+                inventory = [];
+            }
+
+            if (!pg) {
+
+                pg = new Paginator(
+                    inventory,
+                    5,
+                    renderRows,
+                    'inventoriPagination'
+                );
+
+            } else {
+
+                pg.setData(inventory);
+            }
+
+            pg.render();
+
+        }
+
+        // ============================================
+        // BUTTON TAMBAH
+        // ============================================
+        document.getElementById('btnTambahAlatan')
+            .addEventListener('click', function () {
+
+                isEditing = false;
+                editId = null;
+                currentEditingItem = null;
+
+                modalTitle.innerHTML =
+                    '<i class="fas fa-box me-2"></i>Tambah Alatan Baru';
+
+                formAlatan.reset();
+
+            });
+
+        // ============================================
+        // TABLE ACTIONS
+        // ============================================
+        tableBody.addEventListener('click', async function (e) {
+
+            const btnDelete =
+                e.target.closest('.btn-delete-alatan');
+
+            const btnEdit =
+                e.target.closest('.btn-edit-alatan');
+
+            // ====================================
+            // DELETE
+            // ====================================
+            if (btnDelete) {
+
+                const id =
+                    btnDelete.getAttribute('data-id');
+
+                Swal.fire({
+                    title: 'Padam Alatan?',
+                    text: 'Alatan ini akan dipadam!',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: 'Ya, Padam!',
+                    cancelButtonText: 'Batal',
+                    confirmButtonColor: '#d33'
+                })
+
+                    .then(async (result) => {
+
+                        if (result.isConfirmed) {
+
+                            try {
+
+                                await DataService.deleteInventory(id);
+
+                                pg = null;
+
+                                await renderTable();
+
+                                showToast(
+                                    'Alatan berjaya dipadam.',
+                                    'success'
+                                );
+
+                            } catch (error) {
+
+                                console.error(error);
+
+                                showToast(
+                                    'Gagal memadam alatan.',
+                                    'error'
+                                );
+
+                            }
+
+                        }
+
+                    });
+
+            }
+
+            // ====================================
+            // EDIT
+            // ====================================
+            if (btnEdit) {
+
+                isEditing = true;
+
+                editId =
+                    btnEdit.getAttribute('data-id');
+
+                try {
+
+                    let inventory =
+                        await DataService.getInventory();
+
+                    if (!Array.isArray(inventory)) {
+                        inventory = inventory.data || [];
+                    }
+
+                    const item = inventory.find(
+                        i => String(i.id) === String(editId)
+                    );
+
+                    if (!item) {
+
+                        showToast(
+                            'Data tidak dijumpai.',
+                            'error'
+                        );
+
+                        return;
+                    }
+
+                    currentEditingItem = item;
+
+                    const nama =
+                        item.name || item.nama || '';
+
+                    const kategori =
+                        item.category || item.kategori || '';
+
+                    const kuantiti =
+                        item.totalStock ??
+                        item.kuantiti ??
+                        0;
+
+                    modalTitle.innerHTML =
+                        '<i class="fas fa-edit me-2"></i>Kemaskini Alatan';
+
+                    document.getElementById('inputNamaAlatan').value =
+                        nama;
+
+                    document.getElementById('inputKategori').value =
+                        kategori;
+
+                    document.getElementById('inputKuantiti').value =
+                        kuantiti;
+
+                    const modal =
+                        bootstrap.Modal.getOrCreateInstance(
+                            document.getElementById('alatanModal')
+                        );
+
+                    modal.show();
+
+                } catch (error) {
+
+                    console.error(error);
+
+                    showToast(
+                        'Gagal memuatkan data.',
+                        'error'
+                    );
+
+                }
+
+            }
+
+        });
+
+        // ============================================
+        // SAVE BUTTON
+        // ============================================
+        btnSimpan.addEventListener('click', async function () {
+
+            if (!formAlatan.checkValidity()) {
+
+                formAlatan.reportValidity();
+                return;
+            }
+
+            const name =
+                document.getElementById('inputNamaAlatan')
+                    .value
+                    .trim();
+
+            const category =
+                document.getElementById('inputKategori')
+                    .value;
+
+            const totalStock = parseInt(
+                document.getElementById('inputKuantiti')
+                    .value
+            );
+
+            let available = totalStock;
+
+            // ====================================
+            // EDIT MODE
+            // ====================================
+            if (isEditing && editId && currentEditingItem) {
+
+                const oldTotal = Number(
+                    currentEditingItem.totalStock ??
+                    currentEditingItem.kuantiti ??
+                    0
+                );
+
+                const oldAvailable = Number(
+                    currentEditingItem.available ??
+                    currentEditingItem.stokTersedia ??
+                    oldTotal
+                );
+
+                const borrowed =
+                    oldTotal - oldAvailable;
+
+                available =
+                    totalStock - borrowed;
+
+                if (available < 0) {
+                    available = 0;
+                }
+
+            }
+
+            // DATA
+            const data = {
+
+                id: editId,
+
+                name: name,
+
+                category: category,
+
+                totalStock: totalStock,
+
+                available: available,
+
+                location: 'Stor Sukan',
+
+                image: null
+            };
+
+            try {
+
+                // ====================================
+                // UPDATE
+                // ====================================
+                if (isEditing && editId) {
+
+                    const result =
+                        await DataService.updateInventory(
+                            editId,
+                            data
+                        );
+
+                    console.log(
+                        'UPDATE RESULT:',
+                        result
+                    );
+
+                    if (result && result.error) {
+
+                        showToast(
+                            'Gagal update: ' + result.error,
+                            'error'
+                        );
+
+                        return;
+                    }
+
+                    showToast(
+                        'Maklumat alatan berjaya dikemaskini!',
+                        'success'
+                    );
+
+                } else {
+
+                    // ====================================
+                    // ADD
+                    // ====================================
+                    data.id =
+                        'INV-' +
+                        Math.floor(
+                            100 + Math.random() * 900
+                        );
+
+                    const result =
+                        await DataService.addInventory(data);
+
+                    console.log(
+                        'ADD RESULT:',
+                        result
+                    );
+
+                    if (result && result.error) {
+
+                        showToast(
+                            'Gagal tambah: ' + result.error,
+                            'error'
+                        );
+
+                        return;
+                    }
+
+                    showToast(
+                        'Alatan baru berjaya ditambah!',
+                        'success'
+                    );
+
+                }
+
+                // refresh table
+                pg = null;
+
+                await renderTable();
+
+                // close modal
+                const modalElement =
+                    document.getElementById('alatanModal');
+
+                const modal =
+                    bootstrap.Modal.getOrCreateInstance(
+                        modalElement
+                    );
+
+                modal.hide();
+
+                // reset state
+                isEditing = false;
+                editId = null;
+                currentEditingItem = null;
+
+            } catch (error) {
+
+                console.error(error);
+
+                showToast(
+                    'Gagal menyimpan data.',
+                    'error'
+                );
+
+            }
+
+        });
+
+        // ============================================
+        // INITIAL LOAD
+        // ============================================
+        renderTable();
+
+    </script>
+
+</body>
+
+</html>

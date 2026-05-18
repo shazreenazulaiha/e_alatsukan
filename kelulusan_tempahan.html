@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="ms">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-AlatSukan | Kelulusan Tempahan</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="assets/e_alatsukan/css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="assets/e_alatsukan/js/notifications.js?v=2"></script>
+    <script src="assets/e_alatsukan/js/data-service.js?v=3"></script>
+    <script src="assets/e_alatsukan/js/ui-components.js?v=2"></script>
+    <script src="assets/e_alatsukan/js/profile-manager.js?v=2"></script>
+    <script src="assets/e_alatsukan/js/pagination.js?v=2"></script>
+    <style>
+        .detail-label { font-weight:600; color:#6c757d; font-size:.8rem; text-transform:uppercase; letter-spacing:.5px; }
+        .detail-value  { font-size:.95rem; color:#212529; }
+        .detail-card   { background:#f8f9fa; border-radius:10px; padding:1rem 1.2rem; }
+        
+        /* Dark Mode Overrides */
+        html[data-theme="dark"] .detail-card { background: #0f172a; border: 1px solid #334155; }
+        html[data-theme="dark"] .detail-label { color: #94a3b8; }
+        html[data-theme="dark"] .detail-value { color: #f8fafc; }
+    </style>
+</head>
+
+<body>
+    <div class="main-wrapper">
+        <aside class="sidebar" id="sidebar"></aside>
+        <div class="page-wrapper">
+            <header class="topbar"></header>
+            <div class="container-fluid">
+                <h3 class="page-title mb-4">Pengurusan Kelulusan Tempahan</h3>
+
+                <ul class="nav nav-pills mb-4" id="pills-tab" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="pills-pending-tab" data-bs-toggle="pill"
+                            data-bs-target="#pills-pending" type="button" role="tab">
+                            Menunggu Kelulusan <span class="badge bg-danger ms-1">0</span>
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="pills-approved-tab" data-bs-toggle="pill"
+                            data-bs-target="#pills-approved" type="button" role="tab">
+                            Telah Diluluskan
+                        </button>
+                    </li>
+                </ul>
+
+                <div class="tab-content" id="pills-tabContent">
+                    <!-- Tab Pending -->
+                    <div class="tab-pane fade show active" id="pills-pending" role="tabpanel">
+                        <div class="card p-4 shadow-sm border-0">
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th># ID Tempahan</th>
+                                            <th>Peminjam</th>
+                                            <th>Alat Sukan</th>
+                                            <th>Tujuan</th>
+                                            <th>Tarikh Pinjam</th>
+                                            <th>Status</th>
+                                            <th>Tindakan</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="pendingTableBody"></tbody>
+                                </table>
+                            </div>
+                            <nav id="pendingPagination"></nav>
+                        </div>
+                    </div>
+
+                    <!-- Tab Approved -->
+                    <div class="tab-pane fade" id="pills-approved" role="tabpanel">
+                        <div class="card p-4 shadow-sm border-0">
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th># ID Tempahan</th>
+                                            <th>Peminjam</th>
+                                            <th>Alat Sukan</th>
+                                            <th>Tarikh Pinjam</th>
+                                            <th>Tarikh Pulang</th>
+                                            <th>Status</th>
+                                            <th>Tindakan</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="approvedTableBody"></tbody>
+                                </table>
+                            </div>
+                            <nav id="approvedPagination"></nav>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <footer class="footer text-center text-muted py-3 mt-auto bg-white border-top">
+                &copy; 2026 Hak Cipta Terpelihara E-AlatSukan. Direka dengan <i class="fas fa-heart text-danger"></i>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Modal: Butiran Tempahan -->
+    <div class="modal fade" id="viewBookingModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title"><i class="fas fa-file-alt me-2"></i>Butiran Permohonan Tempahan</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div>
+                            <span class="detail-label">No. Rujukan</span>
+                            <h4 class="mb-0 text-primary" id="view-id"></h4>
+                        </div>
+                        <span id="view-status-badge" class="badge fs-6 px-3 py-2"></span>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="detail-card h-100">
+                                <p class="detail-label mb-2"><i class="fas fa-user me-1"></i> Maklumat Peminjam</p>
+                                <div class="d-flex align-items-center mb-3">
+                                    <img id="view-avatar" src="" class="rounded-circle me-3" width="48" height="48" alt="">
+                                    <div>
+                                        <p class="mb-0 fw-bold" id="view-user"></p>
+                                        <small class="text-muted">Peminjam</small>
+                                    </div>
+                                </div>
+                                <p class="detail-label mb-1">Tujuan Pinjaman</p>
+                                <p class="detail-value" id="view-tujuan"></p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="detail-card h-100">
+                                <p class="detail-label mb-2"><i class="fas fa-futbol me-1"></i> Maklumat Alatan</p>
+                                <p class="detail-label mb-1">Nama Alatan</p>
+                                <p class="detail-value fw-bold" id="view-item"></p>
+                                <p class="detail-label mb-1">Kuantiti Dipinjam</p>
+                                <p class="detail-value" id="view-kuantiti"></p>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="detail-card">
+                                <p class="detail-label mb-2"><i class="fas fa-calendar-alt me-1"></i> Maklumat Tarikh</p>
+                                <div class="row text-center">
+                                    <div class="col-5">
+                                        <p class="detail-label mb-1">Tarikh Mula Pinjam</p>
+                                        <p class="detail-value fs-5 fw-bold text-primary" id="view-tarikh-pinjam"></p>
+                                    </div>
+                                    <div class="col-2 d-flex align-items-center justify-content-center">
+                                        <i class="fas fa-arrow-right text-muted fa-lg"></i>
+                                    </div>
+                                    <div class="col-5">
+                                        <p class="detail-label mb-1">Tarikh Dijangka Pulang</p>
+                                        <p class="detail-value fs-5 fw-bold text-success" id="view-tarikh-pulang"></p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-top-0">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        UI.init("Kelulusan Tempahan");
+
+        const pendingBody   = document.getElementById('pendingTableBody');
+        const approvedBody  = document.getElementById('approvedTableBody');
+        const pendingBadge  = document.querySelector('#pills-pending-tab .badge');
+
+        let pgPending  = null;
+        let pgApproved = null;
+
+        function renderPendingRows(rows) {
+            pendingBody.innerHTML = '';
+            if (rows.length === 0) {
+                pendingBody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-muted">Tiada tempahan menunggu kelulusan.</td></tr>';
+                return;
+            }
+            rows.forEach(b => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${b.id}</td>
+                    <td>
+                        <div class="d-flex align-items-center">
+                            <img src="https://ui-avatars.com/api/?name=${encodeURIComponent(b.user)}&background=random" class="rounded-circle me-2" width="30" alt="">
+                            ${b.user}
+                        </div>
+                    </td>
+                    <td>${b.item} (x${b.kuantiti})</td>
+                    <td>${b.tujuan}</td>
+                    <td>${b.tarikh_pinjam}</td>
+                    <td><span class="badge bg-warning text-dark">Pending</span></td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary me-1 btn-view" data-id="${b.id}"><i class="fas fa-eye"></i> View</button>
+                        <button class="btn btn-sm btn-success me-1 btn-approve" data-id="${b.id}"><i class="fas fa-check"></i> Lulus</button>
+                        <button class="btn btn-sm btn-danger btn-reject" data-id="${b.id}"><i class="fas fa-times"></i> Tolak</button>
+                    </td>`;
+                pendingBody.appendChild(row);
+            });
+        }
+
+        function renderApprovedRows(rows) {
+            approvedBody.innerHTML = '';
+            if (rows.length === 0) {
+                approvedBody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-muted">Tiada rekod diluluskan.</td></tr>';
+                return;
+            }
+            rows.forEach(b => {
+                let statusBadge = b.status === 'Approved'
+                    ? '<span class="badge bg-success">Approved</span>'
+                    : '<span class="badge bg-info">Returned</span>';
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${b.id}</td>
+                    <td>${b.user}</td>
+                    <td>${b.item} (x${b.kuantiti})</td>
+                    <td>${b.tarikh_pinjam}</td>
+                    <td>${b.tarikh_pulang}</td>
+                    <td>${statusBadge}</td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary me-1 btn-view" data-id="${b.id}"><i class="fas fa-eye"></i> View</button>
+                        ${b.status === 'Approved'
+                            ? `<button class="btn btn-sm btn-primary btn-return" data-id="${b.id}"><i class="fas fa-undo"></i> Tandakan Pulang</button>`
+                            : `<button class="btn btn-sm btn-primary" disabled><i class="fas fa-check"></i> Selesai</button>`}
+                    </td>`;
+                approvedBody.appendChild(row);
+            });
+        }
+
+        async function renderAll() {
+            const bookings = await DataService.getBookings();
+            const pending  = bookings.filter(b => b.status === 'Pending');
+            const approved = bookings.filter(b => b.status === 'Approved' || b.status === 'Returned');
+
+            if (!pgPending) {
+                pgPending = new Paginator(pending, 5, renderPendingRows, 'pendingPagination');
+            } else { pgPending.setData(pending); }
+            pgPending.render();
+
+            if (!pgApproved) {
+                pgApproved = new Paginator(approved, 5, renderApprovedRows, 'approvedPagination');
+            } else { pgApproved.setData(approved); }
+            pgApproved.render();
+
+            pendingBadge.innerText = pending.length;
+            pendingBadge.style.display = pending.length > 0 ? 'inline-block' : 'none';
+        }
+
+        async function showBookingDetail(id) {
+            const bookings = await DataService.getBookings();
+            const b = bookings.find(item => item.id === id);
+            if (!b) return;
+            document.getElementById('view-id').innerText           = b.id;
+            document.getElementById('view-user').innerText         = b.user;
+            document.getElementById('view-avatar').src             = `https://ui-avatars.com/api/?name=${encodeURIComponent(b.user)}&background=random`;
+            document.getElementById('view-item').innerText         = b.item;
+            document.getElementById('view-kuantiti').innerText     = b.kuantiti + ' unit';
+            document.getElementById('view-tujuan').innerText       = b.tujuan || '-';
+            document.getElementById('view-tarikh-pinjam').innerText= b.tarikh_pinjam || '-';
+            document.getElementById('view-tarikh-pulang').innerText= b.tarikh_pulang || '-';
+            const statusMap = {
+                'Pending':  { cls:'bg-warning text-dark', label:'Pending' },
+                'Approved': { cls:'bg-success', label:'Approved' },
+                'Rejected': { cls:'bg-danger',  label:'Rejected' },
+                'Returned': { cls:'bg-info',    label:'Returned' },
+                'Cancelled':{ cls:'bg-secondary',label:'Cancelled' }
+            };
+            const s = statusMap[b.status] || { cls:'bg-secondary', label:b.status };
+            const badge = document.getElementById('view-status-badge');
+            badge.className = `badge fs-6 px-3 py-2 ${s.cls}`;
+            badge.innerText = s.label;
+            new bootstrap.Modal(document.getElementById('viewBookingModal')).show();
+        }
+
+        async function updateStatus(id, newStatus) {
+            const result = await DataService.updateBookingStatus(id, newStatus);
+            if (result) {
+                pgPending = null; pgApproved = null;
+                await renderAll();
+                return true;
+            }
+            return false;
+        }
+
+        document.addEventListener('click', async function(e) {
+            const btnView    = e.target.closest('.btn-view');
+            const btnApprove = e.target.closest('.btn-approve');
+            const btnReject  = e.target.closest('.btn-reject');
+            const btnReturn  = e.target.closest('.btn-return');
+
+            if (btnView) { showBookingDetail(btnView.getAttribute('data-id')); }
+
+            if (btnApprove) {
+                const id = btnApprove.getAttribute('data-id');
+                const bookings = await DataService.getBookings();
+                const b  = bookings.find(i => i.id === id);
+                Swal.fire({ title:'Luluskan Tempahan?', text:`Anda akan meluluskan tempahan #${id}`,
+                    icon:'question', showCancelButton:true, confirmButtonText:'Ya, Luluskan!', cancelButtonText:'Batal'
+                }).then(r => {
+                    if (r.isConfirmed) {
+                        updateStatus(id, 'Approved');
+                        addNotification('Tempahan Diluluskan', `Tempahan ${b.item} (#${id}) telah diluluskan.`, 'success');
+                        showToast('Tempahan telah diluluskan!', 'success');
+                    }
+                });
+            }
+
+            if (btnReject) {
+                const id = btnReject.getAttribute('data-id');
+                const bookings = await DataService.getBookings();
+                const b  = bookings.find(i => i.id === id);
+                Swal.fire({ title:'Tolak Tempahan?', text:`Anda akan menolak tempahan #${id}`,
+                    icon:'warning', showCancelButton:true, confirmButtonColor:'#d33',
+                    confirmButtonText:'Ya, Tolak!', cancelButtonText:'Batal'
+                }).then(r => {
+                    if (r.isConfirmed) {
+                        updateStatus(id, 'Rejected');
+                        addNotification('Tempahan Ditolak', `Tempahan ${b.item} (#${id}) telah ditolak.`, 'danger');
+                        showToast('Tempahan telah ditolak.', 'info');
+                    }
+                });
+            }
+
+            if (btnReturn) {
+                const id = btnReturn.getAttribute('data-id');
+                const bookings = await DataService.getBookings();
+                const b  = bookings.find(i => i.id === id);
+                Swal.fire({ title:'Sahkan Pulangan?', text:"Item telah dipulangkan dalam keadaan baik?",
+                    icon:'question', showCancelButton:true, confirmButtonText:'Ya, Sahkan!', cancelButtonText:'Batal'
+                }).then(r => {
+                    if (r.isConfirmed) {
+                        updateStatus(id, 'Returned');
+                        addNotification('Item Dipulangkan', `Item ${b.item} (#${id}) telah selamat dipulangkan.`, 'info');
+                        showToast('Item telah ditandakan sebagai dipulangkan.', 'success');
+                    }
+                });
+            }
+        });
+
+        renderAll();
+    </script>
+</body>
+</html>

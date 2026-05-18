@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ms">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-AlatSukan | Profil Saya</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Style -->
+    <link rel="stylesheet" href="assets/e_alatsukan/css/style.css">
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <!-- Notifications -->
+    <script src="assets/e_alatsukan/js/notifications.js?v=2"></script>
+    <!-- Data & UI Services -->
+    <script src="assets/e_alatsukan/js/data-service.js?v=3"></script>
+    <script src="assets/e_alatsukan/js/ui-components.js?v=2"></script>
+    <!-- Profile Manager -->
+    <script src="assets/e_alatsukan/js/profile-manager.js?v=2"></script>
+</head>
+
+<body>
+    <div class="main-wrapper">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar"></aside>
+
+        <!-- Page Wrapper -->
+        <div class="page-wrapper">
+            <!-- Topbar -->
+            <header class="topbar"></header>
+
+            <!-- Main Content -->
+            <div class="container-fluid">
+                <h3 class="page-title mb-4">Pengurusan Profil</h3>
+
+                <div class="row">
+                    <div class="col-lg-4">
+                        <div class="card p-4 text-center">
+                            <div class="mb-4">
+                                <img id="profilePreview" src="" alt="Avatar" class="rounded-circle shadow-sm border border-4 border-white" style="width: 150px; height: 150px; object-fit: cover;">
+                            </div>
+                            <h4 id="profileNameDisplay" class="mb-1">Loading...</h4>
+                            <p id="profileRoleDisplay" class="text-muted mb-4">Loading...</p>
+                            <div class="d-grid">
+                                <button class="btn btn-outline-primary" onclick="document.getElementById('avatarUrl').focus()">Tukar Gambar</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-8">
+                        <div class="card p-4">
+                            <h5 class="card-title mb-4"><i class="fas fa-edit me-2 text-primary"></i>Kemaskini Maklumat</h5>
+                            <form id="profileForm">
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label fw-bold">Nama Penuh</label>
+                                        <input type="text" id="fullName" class="form-control" required>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label fw-bold">Alamat Emel</label>
+                                        <input type="email" id="email" class="form-control" required>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label fw-bold">Peranan</label>
+                                        <input type="text" id="role" class="form-control bg-light" readonly>
+                                    </div>
+                                    <div class="col-md-12 mb-4">
+                                        <label class="form-label fw-bold">URL Gambar Profil (Avatar)</label>
+                                        <input type="url" id="avatarUrl" class="form-control" placeholder="https://example.com/image.jpg">
+                                        <small class="text-muted">Biarkan kosong untuk menggunakan avatar automatik berdasarkan nama.</small>
+                                    </div>
+                                </div>
+                                <div class="border-top pt-4">
+                                    <button type="submit" class="btn btn-primary px-5"><i class="fas fa-save me-2"></i>Simpan Perubahan</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <footer class="footer text-center text-muted py-3 mt-auto bg-white border-top">
+                &copy; 2026 Hak Cipta Terpelihara E-AlatSukan.
+            </footer>
+        </div>
+    </div>
+
+    <!-- Modals are loaded dynamically -->
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Initialize UI Components
+        UI.init("Profil Saya");
+
+        // Load Current Data into Form
+        const profile = getProfile();
+        document.getElementById('fullName').value = profile.name;
+        document.getElementById('email').value = profile.email;
+        document.getElementById('role').value = profile.role;
+        document.getElementById('avatarUrl').value = profile.avatar || '';
+
+        // Display current data in preview
+        function updatePreview() {
+            const p = getProfile();
+            document.getElementById('profileNameDisplay').innerText = p.name;
+            document.getElementById('profileRoleDisplay').innerText = p.role;
+            document.getElementById('profilePreview').src = p.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(p.name)}&background=random`;
+        }
+        updatePreview();
+
+        // Handle Form Submission
+        document.getElementById('profileForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const updatedProfile = {
+                name: document.getElementById('fullName').value,
+                email: document.getElementById('email').value,
+                role: document.getElementById('role').value,
+                avatar: document.getElementById('avatarUrl').value
+            };
+
+            saveProfile(updatedProfile);
+            updatePreview();
+            showToast('Profil berjaya dikemaskini!', 'success');
+        });
+
+        // Live Avatar Preview
+        document.getElementById('avatarUrl').addEventListener('input', function() {
+            const url = this.value;
+            const name = document.getElementById('fullName').value;
+            document.getElementById('profilePreview').src = url || `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=random`;
+        });
+    </script>
+</body>
+
+</html>

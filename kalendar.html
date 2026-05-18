@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ms">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-AlatSukan | Kalendar Tempahan</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- FullCalendar CSS -->
+    <link href='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.css' rel='stylesheet' />
+    <!-- Custom Style -->
+    <link rel="stylesheet" href="assets/e_alatsukan/css/style.css">
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <!-- Notifications -->
+    <script src="assets/e_alatsukan/js/notifications.js?v=2"></script>
+    <!-- Data & UI Services -->
+    <script src="assets/e_alatsukan/js/data-service.js?v=3"></script>
+    <script src="assets/e_alatsukan/js/ui-components.js?v=2"></script>
+    <!-- Profile Manager -->
+    <script src="assets/e_alatsukan/js/profile-manager.js?v=2"></script>
+</head>
+
+<body>
+    <div class="main-wrapper">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar"></aside>
+
+        <!-- Page Wrapper -->
+        <div class="page-wrapper">
+            <!-- Topbar -->
+            <header class="topbar"></header>
+
+            <!-- Main Content -->
+            <div class="container-fluid">
+                <div class="card p-4 border-0 shadow-sm">
+                    <div id='calendar'></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Event Detail -->
+    <div class="modal fade" id="eventModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 20px;">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold" id="eventTitle">Detail Tempahan</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body py-4">
+                    <div class="d-flex align-items-center mb-3">
+                        <div id="eventIcon" class="stat-icon me-3" style="width:50px; height:50px; font-size:1.2rem;">
+                            <i class="fas fa-info-circle"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-1 fw-bold" id="eventItemName">-</h6>
+                            <p class="text-muted small mb-0" id="eventUser">-</p>
+                        </div>
+                    </div>
+                    <hr class="opacity-50">
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <label class="text-muted small d-block">Tarikh Pinjam</label>
+                            <span class="fw-600" id="eventStart">-</span>
+                        </div>
+                        <div class="col-6">
+                            <label class="text-muted small d-block">Tarikh Pulang</label>
+                            <span class="fw-600" id="eventEnd">-</span>
+                        </div>
+                        <div class="col-6">
+                            <label class="text-muted small d-block">Kuantiti</label>
+                            <span class="fw-600" id="eventQty">-</span>
+                        </div>
+                        <div class="col-6">
+                            <label class="text-muted small d-block">Status</label>
+                            <span id="eventStatusBadge" class="badge">Pending</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- FullCalendar JS -->
+    <script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js'></script>
+    
+    <script>
+        // Initialize UI Components
+        UI.init("Kalendar Tempahan");
+
+        // localStorage Keys
+        document.addEventListener('DOMContentLoaded', async function() {
+            const calendarEl = document.getElementById('calendar');
+            const bookings = await DataService.getBookings();
+            
+            // Format bookings for FullCalendar
+            const events = bookings.map(b => {
+                let color = '#f59e0b'; // Pending
+                if (b.status === 'Approved') color = '#10b981';
+                if (b.status === 'Returned') color = '#0ea5e9';
+                if (b.status === 'Rejected' || b.status === 'Cancelled') color = '#ef4444';
+
+                return {
+                    id: b.id,
+                    title: `${b.item} (x${b.kuantiti})`,
+                    start: b.tarikh_pinjam,
+                    end: b.tarikh_pulang, // Note: FC end date is exclusive
+                    backgroundColor: color,
+                    borderColor: color,
+                    extendedProps: b
+                };
+            });
+
+            const calendar = new FullCalendar.Calendar(calendarEl, {
+                initialView: 'dayGridMonth',
+                locale: 'ms',
+                headerToolbar: {
+                    left: 'prev,next today',
+                    center: 'title',
+                    right: 'dayGridMonth,timeGridWeek,listMonth'
+                },
+                events: events,
+                eventClick: function(info) {
+                    const b = info.event.extendedProps;
+                    
+                    document.getElementById('eventItemName').innerText = b.item;
+                    document.getElementById('eventUser').innerText = `Peminjam: ${b.user}`;
+                    document.getElementById('eventStart').innerText = b.tarikh_pinjam;
+                    document.getElementById('eventEnd').innerText = b.tarikh_pulang;
+                    document.getElementById('eventQty').innerText = b.kuantiti;
+                    
+                    const badge = document.getElementById('eventStatusBadge');
+                    badge.innerText = b.status;
+                    badge.className = 'badge';
+                    if (b.status === 'Approved') badge.classList.add('bg-success');
+                    else if (b.status === 'Pending') badge.classList.add('bg-warning', 'text-dark');
+                    else if (b.status === 'Returned') badge.classList.add('bg-info');
+                    else badge.classList.add('bg-danger');
+
+                    const iconDiv = document.getElementById('eventIcon');
+                    iconDiv.className = 'stat-icon me-3 ';
+                    if (b.status === 'Approved') iconDiv.classList.add('bg-success');
+                    else if (b.status === 'Pending') iconDiv.classList.add('bg-warning');
+                    else if (b.status === 'Returned') iconDiv.classList.add('bg-info');
+                    else iconDiv.classList.add('bg-danger');
+
+                    const modal = new bootstrap.Modal(document.getElementById('eventModal'));
+                    modal.show();
+                }
+            });
+            calendar.render();
+        });
+    </script>
+</body>
+</html>

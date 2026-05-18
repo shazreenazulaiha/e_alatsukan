@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ms">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-AlatSukan | Laporan Tempahan</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Style -->
+    <link rel="stylesheet" href="assets/e_alatsukan/css/style.css">
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Notifications -->
+    <script src="assets/e_alatsukan/js/notifications.js?v=2"></script>
+    <!-- Data & UI Services -->
+    <script src="assets/e_alatsukan/js/data-service.js?v=3"></script>
+    <script src="assets/e_alatsukan/js/ui-components.js?v=2"></script>
+    <!-- Profile Manager -->
+    <script src="assets/e_alatsukan/js/profile-manager.js?v=2"></script>
+    <!-- Pagination -->
+    <script src="assets/e_alatsukan/js/pagination.js?v=2"></script>
+    <style>
+        .bg-lime {
+            background-color: #84cc16 !important;
+            color: #fff !important;
+        }
+        .filter-card {
+            background: linear-gradient(135deg, #f0f4ff 0%, #e8f5e9 100%);
+            border: 1px solid #d1d5db;
+            border-radius: 12px;
+        }
+        html[data-theme="dark"] .filter-card {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            border: 1px solid #334155;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="main-wrapper">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar"></aside>
+
+        <!-- Page Wrapper -->
+        <div class="page-wrapper">
+            <!-- Topbar -->
+            <header class="topbar"></header>
+
+            <!-- Main Content -->
+            <div class="container-fluid">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h3 class="page-title mb-0">Laporan Tempahan &amp; Inventori</h3>
+                </div>
+
+                <!-- Filter Card -->
+                <div class="card filter-card p-3 mb-4 border-0 shadow-sm">
+                    <div class="row g-3 align-items-end">
+                        <div class="col-md-3">
+                            <label class="form-label fw-semibold"><i class="fas fa-calendar-alt me-1 text-primary"></i> Bulan</label>
+                            <select class="form-select" id="filterBulan">
+                                <option value="">-- Semua Bulan --</option>
+                                <option value="01">Januari</option>
+                                <option value="02">Februari</option>
+                                <option value="03">Mac</option>
+                                <option value="04">April</option>
+                                <option value="05">Mei</option>
+                                <option value="06">Jun</option>
+                                <option value="07">Julai</option>
+                                <option value="08">Ogos</option>
+                                <option value="09">September</option>
+                                <option value="10">Oktober</option>
+                                <option value="11">November</option>
+                                <option value="12">Disember</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-semibold"><i class="fas fa-layer-group me-1 text-primary"></i> Tahun</label>
+                            <select class="form-select" id="filterTahun">
+                                <option value="">-- Semua Tahun --</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <button class="btn btn-primary w-100" id="btnJanaLaporan">
+                                <i class="fas fa-sync-alt me-2"></i>Jana Laporan
+                            </button>
+                        </div>
+                        <div class="col-md-3">
+                            <button class="btn btn-outline-secondary w-100" id="btnReset">
+                                <i class="fas fa-times me-2"></i>Reset Filter
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Laporan Container (Hidden initially) -->
+                <div id="laporanContainer" style="display: none;">
+                    <!-- Summary Stats in Report -->
+                    <div class="row mb-4">
+                        <div class="col-md-3">
+                            <div class="card bg-primary text-white p-3 shadow-sm border-0">
+                                <small>Total Tempahan</small>
+                                <h4 id="summaryTotal" class="mb-0">0</h4>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-success text-white p-3 shadow-sm border-0">
+                                <small>Diluluskan</small>
+                                <h4 id="summaryApproved" class="mb-0">0</h4>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-warning text-dark p-3 shadow-sm border-0">
+                                <small>Menunggu</small>
+                                <h4 id="summaryPending" class="mb-0">0</h4>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <!-- Lime green for Dipulangkan -->
+                            <div class="card bg-lime p-3 shadow-sm border-0">
+                                <small>Dipulangkan</small>
+                                <h4 id="summaryReturned" class="mb-0">0</h4>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts Section -->
+                    <div class="row mb-4">
+                        <div class="col-lg-12">
+                            <div class="card p-4 border-0 shadow-sm">
+                                <h5 class="mb-4">Taburan Status Tempahan</h5>
+                                <div style="height: 300px;">
+                                    <canvas id="statusPieChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card p-4 shadow-sm border-0 mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <h5 class="card-title text-primary mb-0">
+                                    <i class="fas fa-table me-2"></i>Jadual Tindak Balas &amp; Tempahan
+                                </h5>
+                                <p class="text-muted small mb-0 mt-1">
+                                    Laporan dijana pada: <span id="tarikhJana" class="fw-bold"></span>
+                                    &nbsp;|&nbsp; <span id="filterLabel" class="text-primary fw-semibold"></span>
+                                </p>
+                            </div>
+                            <div>
+                                <button class="btn btn-sm btn-outline-danger me-2" onclick="exportToPDF()">
+                                    <i class="fas fa-file-pdf"></i> Cetak PDF
+                                </button>
+                                <button class="btn btn-sm btn-outline-success" onclick="exportToExcel()">
+                                    <i class="fas fa-file-excel"></i> Eksport Excel
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-striped align-middle" id="tableLaporan">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Nama Peminjam</th>
+                                        <th>Alat Sukan</th>
+                                        <th>Tarikh Pinjam</th>
+                                        <th>Tarikh Pulang</th>
+                                        <th>Tujuan</th>
+                                        <th>Status</th>
+                                        <th>Tindakan Oleh (Admin)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Data akan diisi dinamik -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <!-- Pagination -->
+                        <nav id="laporanPagination"></nav>
+                    </div>
+                </div>
+                <!-- LAPORAN CONTENT END -->
+
+                <div class="text-center py-5" id="laporanKosong">
+                    <i class="fas fa-file-invoice-dollar text-muted mb-3" style="font-size: 5rem; opacity: 0.5;"></i>
+                    <h5 class="text-muted">Sila pilih tempoh dan tekan "Jana Laporan" untuk melihat data.</h5>
+                </div>
+
+            </div> <!-- End Container Fluid -->
+
+            <!-- Footer -->
+            <footer class="footer text-center text-muted py-3 mt-auto bg-white border-top">
+                &copy; 2026 Hak Cipta Terpelihara E-AlatSukan. Direka dengan <i class="fas fa-heart text-danger"></i>
+            </footer>
+        </div> <!-- End Page Wrapper -->
+    </div> <!-- End Main Wrapper -->
+
+    <!-- Bootstrap 5 JS Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Export Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+    <script>
+        UI.init("Laporan Tempahan & Inventori");
+
+        // -- Populate year dropdown dynamically --------------------------
+        (function populateYears() {
+            const select = document.getElementById('filterTahun');
+            const currentYear = new Date().getFullYear();
+            for (let y = currentYear; y >= currentYear - 5; y--) {
+                const opt = document.createElement('option');
+                opt.value = String(y);
+                opt.textContent = y;
+                if (y === currentYear) opt.selected = true;
+                select.appendChild(opt);
+            }
+        })();
+
+        // -- Export helpers -----------------------------------------------
+        function exportToPDF() {
+            window.jsPDF = window.jspdf.jsPDF;
+            const doc = new jsPDF('l', 'mm', 'a4');
+            doc.setFontSize(18);
+            doc.text('Laporan Tempahan E-AlatSukan', 14, 22);
+            doc.setFontSize(11);
+            doc.setTextColor(100);
+            const dateStr = new Date().toLocaleString('ms-MY');
+            doc.text(`Dijana pada: ${dateStr}`, 14, 30);
+            doc.autoTable({
+                html: '#tableLaporan',
+                startY: 35,
+                theme: 'striped',
+                headStyles: { fillColor: [44, 62, 80] },
+                margin: { top: 35 }
+            });
+            doc.save(`Laporan_Tempahan_E-AlatSukan_${new Date().getTime()}.pdf`);
+            showToast('PDF berjaya dijana!', 'success');
+        }
+
+        function exportToExcel() {
+            const table = document.getElementById("tableLaporan");
+            const wb = XLSX.utils.table_to_book(table, { sheet: "Laporan Tempahan" });
+            XLSX.writeFile(wb, `Laporan_Tempahan_E-AlatSukan_${new Date().getTime()}.xlsx`);
+            showToast('Excel berjaya dijana!', 'success');
+        }
+
+        // -- Core variables -----------------------------------------------
+        let bookingChart = null;
+        let pgLaporan    = null;
+        let allFiltered  = [];
+        const btnJana       = document.getElementById('btnJanaLaporan');
+        const btnReset      = document.getElementById('btnReset');
+        const reportContainer = document.getElementById('laporanContainer');
+        const emptyNotice   = document.getElementById('laporanKosong');
+        const tableBody     = document.querySelector('#tableLaporan tbody');
+        const filterBulan   = document.getElementById('filterBulan');
+        const filterTahun   = document.getElementById('filterTahun');
+
+        function renderLaporanRows(pageData) {
+            tableBody.innerHTML = '';
+            if (pageData.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="8" class="text-center py-4 text-muted">Tiada rekod dijumpai.</td></tr>';
+                return;
+            }
+            pageData.forEach(b => {
+                let statusClass = 'bg-warning text-dark';
+                if (b.status === 'Approved')  statusClass = 'bg-success';
+                if (b.status === 'Returned')  statusClass = 'bg-lime';
+                if (b.status === 'Rejected' || b.status === 'Cancelled') statusClass = 'bg-danger';
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${b.id}</td>
+                    <td>${b.user}</td>
+                    <td>${b.item} (x${b.kuantiti})</td>
+                    <td>${b.tarikh_pinjam}</td>
+                    <td>${b.tarikh_pulang}</td>
+                    <td>${b.tujuan}</td>
+                    <td><span class="badge ${statusClass}">${b.status}</span></td>
+                    <td>${b.admin || '-'}</td>`;
+                tableBody.appendChild(row);
+            });
+        }
+
+        // -- Generate report ----------------------------------------------
+        btnJana.addEventListener('click', function () {
+            const btn = this;
+            const originalContent = btn.innerHTML;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Sila tunggu...';
+            btn.disabled = true;
+
+            setTimeout(async () => {
+                const selectedBulan = filterBulan.value;
+                const selectedTahun = filterTahun.value;
+                
+                let allBookings = await DataService.getBookings();
+
+                // -- Filter by month / year --
+                const filtered = allBookings.filter(b => {
+                    if (!b.tarikh_pinjam) return true;
+                    const d = new Date(b.tarikh_pinjam);
+                    const isValidDate = !isNaN(d);
+                    if (!isValidDate) return true;
+                    const bMonth = String(d.getMonth() + 1).padStart(2, '0');
+                    const bYear  = String(d.getFullYear());
+                    const matchBulan = selectedBulan === '' || bMonth === selectedBulan;
+                    const matchTahun = selectedTahun === '' || bYear  === selectedTahun;
+                    return matchBulan && matchTahun;
+                });
+
+                allFiltered = filtered;
+                let statusCounts = { 'Pending': 0, 'Approved': 0, 'Returned': 0, 'Rejected': 0, 'Cancelled': 0 };
+                filtered.forEach(b => { if (statusCounts.hasOwnProperty(b.status)) statusCounts[b.status]++; });
+
+                // -- Summary boxes --
+                document.getElementById('summaryTotal').innerText    = filtered.length;
+                document.getElementById('summaryApproved').innerText = statusCounts['Approved'];
+                document.getElementById('summaryPending').innerText  = statusCounts['Pending'];
+                document.getElementById('summaryReturned').innerText = statusCounts['Returned'];
+
+                // -- Paginator --
+                pgLaporan = new Paginator(filtered, 10, renderLaporanRows, 'laporanPagination');
+                pgLaporan.render();
+
+
+                // -- Filter label --
+                const bulanNames = { '01':'Januari','02':'Februari','03':'Mac','04':'April','05':'Mei','06':'Jun','07':'Julai','08':'Ogos','09':'September','10':'Oktober','11':'November','12':'Disember' };
+                let label = 'Semua Tempahan';
+                if (selectedBulan || selectedTahun) {
+                    const parts = [];
+                    if (selectedBulan) parts.push(bulanNames[selectedBulan]);
+                    if (selectedTahun) parts.push(selectedTahun);
+                    label = 'Tempoh: ' + parts.join(' ');
+                }
+                document.getElementById('filterLabel').innerText = label;
+
+                renderCharts(statusCounts);
+
+                btn.innerHTML = originalContent;
+                btn.disabled = false;
+                reportContainer.style.display = 'block';
+                document.getElementById('tarikhJana').innerText = new Date().toLocaleString('ms-MY');
+                reportContainer.scrollIntoView({ behavior: 'smooth' });
+                showToast('Laporan berjaya dijana!', 'success');
+            }, 800);
+        });
+
+        // -- Reset filter -------------------------------------------------
+        btnReset.addEventListener('click', function () {
+            filterBulan.value = '';
+            // reset tahun to current year
+            filterTahun.value = String(new Date().getFullYear());
+            reportContainer.style.display = 'none';
+            emptyNotice.style.display = 'block';
+        });
+
+        // -- Render doughnut chart ----------------------------------------
+        function renderCharts(counts) {
+            const ctx = document.getElementById('statusPieChart').getContext('2d');
+            if (bookingChart) bookingChart.destroy();
+            bookingChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(counts),
+                    datasets: [{
+                        data: Object.values(counts),
+                        backgroundColor: ['#f59e0b', '#10b981', '#84cc16', '#ef4444', '#64748b'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'right' } },
+                    cutout: '70%'
+                }
+            });
+        }
+    </script>
+</body>
+
+</html>
